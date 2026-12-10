@@ -1,0 +1,650 @@
+# OMIX Status — MVP Product & Engineering Specification
+
+## 1. Product overview
+
+**Product:** OMIX Status  
+**Domain:** `status.omixsystems.store`  
+**Purpose:** Public-facing service health, uptime monitoring and incident communication platform for OMIX Digital Solutions.
+
+OMIX Status provides customers with a transparent view of the availability and performance of OMIX websites, applications, APIs and infrastructure.
+
+It should be an independent application, not embedded into the main OMIX website.
+
+### Primary objectives
+
+1. Display the current operational state of OMIX services.
+2. Monitor service availability automatically.
+3. Publish and manage incidents.
+4. Communicate scheduled maintenance.
+5. Display historical uptime.
+6. Provide a foundation for future monitoring integrations.
+
+### Product principles
+
+- Reliability over visual complexity.
+- Accurate monitoring rather than manually fabricated health indicators.
+- Transparency about outages and degraded services.
+- Fast loading and mobile-first responsiveness.
+- Secure administrative access.
+- Architecture that can support additional OMIX products.
+
+---
+
+## 2. MVP scope
+
+### A. Public status dashboard
+
+The homepage should contain:
+
+**Header**
+- OMIX logo or text-based brand mark.
+- Product label: STATUS.
+- Navigation: Overview, History, Subscribe.
+- Small link to `omixsystems.store`.
+
+**Overall status banner**
+
+Display one of these states:
+
+- All Systems Operational
+- Partial System Outage
+- Major Service Outage
+- Degraded Performance
+- Scheduled Maintenance
+
+The status must be calculated from the current state of monitored components and active incidents.
+
+**Service components**
+
+Initial services to configure:
+
+| Service | Description |
+|---|---|
+| OMIX Main Website | omixsystems.store |
+| OMIX Blog | blog.omixsystems.store |
+| Aide | Aide application |
+| Bro | Bro messaging platform |
+| OMIX APIs | Public-facing API services |
+| Authentication | Authentication infrastructure |
+| Payment Integrations | Configured payment integration endpoints |
+
+Do not assume that every service has a publicly accessible health endpoint. Make monitoring URLs configurable from the admin dashboard.
+
+Each component should display:
+- Service name.
+- Short description.
+- Current operational status.
+- Last successful check.
+- Current response time, where available.
+- Historical uptime percentage.
+
+Possible component states:
+
+- Operational
+- Degraded
+- Partial Outage
+- Major Outage
+- Maintenance
+- Unknown
+
+Unknown must not be presented as Operational.
+
+**Uptime history**
+
+Display a 90-day history for each component.
+
+Use a horizontal grid of daily status indicators:
+- Green: operational.
+- Amber: degraded.
+- Red: outage.
+- Blue: maintenance.
+- Grey: unknown or insufficient monitoring data.
+
+Hovering or tapping a day should show its date, status and incident summary.
+
+**Incident updates**
+
+Display active incidents prominently, followed by recent resolved incidents.
+
+Each incident should contain:
+- Title.
+- Affected components.
+- Severity.
+- Current state.
+- Creation timestamp.
+- Last updated timestamp.
+- Chronological updates.
+- Resolution summary.
+
+Incident states:
+- Investigating
+- Identified
+- Monitoring
+- Resolved
+
+**Scheduled maintenance**
+
+Display upcoming maintenance windows with:
+- Title.
+- Affected services.
+- Start and end times.
+- Expected impact.
+- Current maintenance state.
+
+**Footer**
+- OMIX Digital Solutions.
+- Link to main website.
+- Link to support.
+- Link to privacy policy.
+- Last data refresh timestamp.
+- Copyright notice.
+
+---
+
+## 3. Admin dashboard
+
+Create a protected administrative interface at `/admin`.
+
+Only authorized administrators should access it.
+
+### Admin capabilities
+
+**Dashboard overview**
+- Current overall status.
+- Number of operational services.
+- Number of degraded services.
+- Active incidents.
+- Recent monitoring failures.
+- Latest response times.
+
+**Service management**
+- Create and edit services.
+- Configure monitoring URLs.
+- Configure HTTP methods.
+- Configure expected status codes.
+- Set request timeouts.
+- Set monitoring intervals.
+- Enable or disable monitoring.
+- Configure display order.
+
+**Incident management**
+- Create incidents.
+- Select affected services.
+- Set severity.
+- Publish incident updates.
+- Change incident state.
+- Resolve incidents.
+- Record resolution notes.
+
+**Maintenance management**
+- Schedule maintenance.
+- Specify affected services.
+- Set maintenance windows.
+- Publish maintenance notices.
+- Mark maintenance complete.
+
+**Monitoring history**
+- View individual check results.
+- Inspect response times.
+- View failures and error details.
+- Filter by service and date.
+
+Never expose private endpoint URLs, internal infrastructure details, credentials or raw error traces on the public dashboard.
+
+---
+
+## 4. Monitoring engine
+
+Monitoring must be automated.
+
+Implement a server-side monitoring worker that periodically checks configured endpoints.
+
+### Monitoring behaviour
+
+For each service:
+
+1. Execute an HTTP request.
+2. Record response status code.
+3. Record response time.
+4. Record success or failure.
+5. Compare the result against configured expectations.
+6. Update the service's current status.
+7. Trigger an incident condition when appropriate.
+
+Suggested initial configuration:
+
+| Setting | MVP default |
+|---|---|
+| Monitoring interval | 1 minute |
+| Request timeout | 10 seconds |
+| Failure threshold | 3 consecutive failures |
+| Recovery threshold | 2 consecutive successes |
+| Uptime history | 90 days |
+
+Use configurable values rather than hardcoding these settings.
+
+Avoid creating a public incident from a single failed request. Use consecutive failures to reduce false alarms.
+
+Support:
+- HTTP and HTTPS endpoints.
+- Expected status codes.
+- Configurable request timeout.
+- Basic response-time measurement.
+- Optional expected response content.
+
+Important: Do not claim that an entire product is operational simply because its homepage responds. Use dedicated health endpoints wherever possible.
+
+### Monitoring architecture
+
+Separate the monitoring worker from the public frontend.
+
+Recommended structure:
+
+- Public frontend: reads current service status and incidents.
+- Backend/API: manages services, incidents and status calculations.
+- Monitoring worker: performs scheduled health checks.
+- Database: stores services, checks, incidents and updates.
+
+For the MVP, a scheduled server-side worker is sufficient. Do not introduce Kubernetes, Kafka or complex distributed infrastructure.
+
+Use a scheduler that is appropriate for the selected hosting platform. Ensure that scheduled jobs cannot overlap or create duplicate checks.
+
+---
+
+## 5. Design system
+
+### Design direction
+
+Create a clean, premium, technical SaaS interface.
+
+Reference the visual simplicity of established status platforms such as Better Stack Status and Atlassian Statuspage, without copying their layouts.
+
+The result should feel like an official infrastructure product from OMIX.
+
+**Visual characteristics**
+- Minimalist.
+- Dark corporate interface.
+- High information density without clutter.
+- Strong typography.
+- Subtle borders.
+- Clear status indicators.
+- Restrained use of color.
+- No excessive gradients, glassmorphism or decorative animations.
+
+### Color palette
+
+Use CSS variables or design tokens.
+
+| Token | Value | Usage |
+|---|---|---|
+| Background | #0B1020 | Main background |
+| Surface | #111827 | Cards and panels |
+| Surface Elevated | #182235 | Elevated sections |
+| Border | #273449 | Dividers and outlines |
+| Text Primary | #F3F6FC | Main text |
+| Text Secondary | #94A3B8 | Supporting text |
+| Success | #22C55E | Operational |
+| Warning | #F59E0B | Degraded |
+| Danger | #EF4444 | Outage |
+| Info | #3B82F6 | Maintenance |
+| Unknown | #64748B | Unknown state |
+
+Keep status colors consistent throughout the application.
+
+Do not communicate status through color alone. Always include a text label and, where appropriate, an icon.
+
+### Typography
+
+Recommended:
+- Primary font: Inter.
+- Fallback: system sans-serif.
+- Headings: 600–700 weight.
+- Body: 400 weight.
+- Metadata: 400–500 weight.
+
+Typography scale:
+- Page title: 30–36px desktop.
+- Section heading: 18–22px.
+- Component name: 15–16px.
+- Body text: 14px.
+- Metadata: 12–13px.
+
+### Layout
+
+- Maximum content width: 1120px.
+- Centered layout.
+- Desktop horizontal navigation.
+- Mobile-friendly compact header.
+- Consistent 8px spacing scale.
+- Cards with 10–14px corner radius.
+- Subtle 1px borders.
+- Generous spacing between major sections.
+
+### Components
+
+Build reusable components:
+
+- StatusHeader
+- OverallStatusBanner
+- ServiceStatusCard
+- ServiceStatusList
+- UptimeBar
+- UptimeHistory
+- IncidentCard
+- IncidentTimeline
+- MaintenanceCard
+- StatusBadge
+- LastUpdated
+- AdminSidebar
+- AdminDataTable
+- EmptyState
+- LoadingState
+- ErrorState
+
+### Interaction design
+
+- Subtle hover states.
+- Skeleton loading states.
+- Clear error messages.
+- Accessible keyboard navigation.
+- Responsive mobile layouts.
+- Tooltips for uptime indicators.
+- No unnecessary animations.
+
+---
+
+## 6. Suggested technical architecture
+
+Choose a lightweight stack that supports scheduled jobs, secure APIs and deployment.
+
+Recommended default:
+
+- Frontend: Next.js with TypeScript.
+- Styling: Tailwind CSS.
+- UI primitives: shadcn/ui, customized to match the design system.
+- Database: PostgreSQL.
+- Backend: Next.js server-side routes or server actions.
+- Authentication: secure administrator authentication.
+- Hosting: Vercel or another platform with reliable scheduled execution.
+- Database hosting: managed PostgreSQL.
+
+Use the existing OMIX infrastructure where practical, but do not introduce dependencies that make the status website dependent on the service it is supposed to monitor.
+
+For example, monitoring Bro should not rely exclusively on Bro's own database or API.
+
+### Suggested database entities
+
+**services**
+- id
+- name
+- slug
+- description
+- monitoring_url
+- http_method
+- expected_status_codes
+- timeout_ms
+- interval_seconds
+- is_enabled
+- display_order
+- created_at
+- updated_at
+
+**monitoring_checks**
+- id
+- service_id
+- status
+- response_code
+- response_time_ms
+- error_category
+- checked_at
+
+**incidents**
+- id
+- title
+- description
+- severity
+- status
+- started_at
+- resolved_at
+- created_at
+- updated_at
+
+**incident_services**
+- incident_id
+- service_id
+
+**incident_updates**
+- id
+- incident_id
+- message
+- status
+- created_at
+
+**maintenance_windows**
+- id
+- title
+- description
+- starts_at
+- ends_at
+- status
+- created_at
+
+**admin_users**
+- id
+- email
+- role
+- created_at
+
+Add appropriate foreign keys, indexes and database constraints.
+
+Do not store monitoring credentials in publicly readable database columns.
+
+---
+
+## 7. API requirements
+
+Implement server-side endpoints for:
+
+**Public**
+- `GET /api/status`
+- `GET /api/services`
+- `GET /api/services/:slug/history`
+- `GET /api/incidents`
+- `GET /api/maintenance`
+
+**Administrative**
+- `POST /api/admin/services`
+- `PATCH /api/admin/services/:id`
+- `POST /api/admin/incidents`
+- `PATCH /api/admin/incidents/:id`
+- `POST /api/admin/incidents/:id/updates`
+- `POST /api/admin/maintenance`
+- `PATCH /api/admin/maintenance/:id`
+
+Protect administrative routes with authorization checks on the server. Hiding admin navigation in the frontend is not sufficient security.
+
+Validate all input and apply rate limits where appropriate.
+
+---
+
+## 8. Security and reliability
+
+Implement:
+
+- Secure administrator authentication.
+- Server-side authorization.
+- HTTP request validation.
+- URL restrictions to prevent SSRF.
+- Request timeouts.
+- Rate limiting.
+- Secure session cookies.
+- Environment-based secrets.
+- Audit logging for administrative changes.
+- Database backups.
+- Monitoring worker error handling.
+- Protection against duplicate scheduled jobs.
+
+SSRF protection is particularly important because administrators can configure URLs for the monitoring worker. Block loopback, private, link-local and cloud metadata addresses, including after DNS resolution and redirects.
+
+Do not expose sensitive error information publicly.
+
+---
+
+## 9. Subscription and notifications
+
+Keep this simple in the MVP.
+
+Provide a basic email subscription option for incident notifications.
+
+Users should be able to:
+- Subscribe to all incidents.
+- Subscribe to selected services, if practical.
+- Receive incident creation notifications.
+- Receive incident updates.
+- Receive resolution notifications.
+- Unsubscribe.
+
+Use a verified email provider if available. If email delivery is not configured, make the subscription UI clearly unavailable rather than pretending that notifications work.
+
+Do not introduce SMS, WhatsApp or push notifications in the initial release.
+
+---
+
+## 10. Initial service configuration
+
+Seed the dashboard with these components:
+
+1. OMIX Main Website
+2. OMIX Blog
+3. Aide
+4. Bro
+5. OMIX APIs
+6. Authentication
+7. Payment Integrations
+
+Create the services in an initially unknown state until actual health checks have been completed.
+
+Do not manufacture uptime history or display fictional availability percentages.
+
+Where dedicated health endpoints are unavailable, mark the relevant component as monitoring unavailable or unknown.
+
+---
+
+## 11. MVP delivery phases
+
+### Phase 1 — Foundation
+- Initialize application.
+- Configure database.
+- Establish design tokens.
+- Implement responsive public dashboard.
+- Implement service and incident data models.
+
+### Phase 2 — Monitoring
+- Implement monitoring worker.
+- Configure health-check scheduling.
+- Store check results.
+- Implement failure and recovery thresholds.
+- Calculate service health.
+
+### Phase 3 — Administration
+- Implement administrator authentication.
+- Build admin dashboard.
+- Add service management.
+- Add incident management.
+- Add maintenance scheduling.
+
+### Phase 4 — History and communication
+- Implement 90-day uptime history.
+- Build incident timeline.
+- Add email subscriptions.
+- Implement public status API.
+
+### Phase 5 — Testing and deployment
+- Test monitoring failures.
+- Test recovery detection.
+- Test incident publishing.
+- Test authorization.
+- Test responsive layouts.
+- Configure production environment.
+- Connect `status.omixsystems.store`.
+- Verify deployment and live monitoring.
+
+---
+
+## 12. MVP acceptance criteria
+
+The application is ready when:
+
+- [ ] Public dashboard loads without authentication.
+- [ ] Overall status reflects actual monitored services.
+- [ ] All seven initial components can be managed.
+- [ ] Monitoring runs automatically.
+- [ ] Failed checks are recorded.
+- [ ] Consecutive failures trigger the configured degraded/outage logic.
+- [ ] Recovery is detected automatically.
+- [ ] Administrators can create and update incidents.
+- [ ] Incident updates appear on the public dashboard.
+- [ ] Maintenance windows can be published.
+- [ ] 90-day uptime history is based on real recorded checks.
+- [ ] Unknown status is distinguishable from operational status.
+- [ ] Public API returns accurate data.
+- [ ] Unauthorized users cannot access administrative operations.
+- [ ] SSRF protections are implemented.
+- [ ] Mobile and desktop layouts work correctly.
+- [ ] Production monitoring is verified after deployment.
+
+---
+
+## 13. Future expansion — not part of MVP
+
+Design the architecture to accommodate:
+
+- Public and private status pages.
+- Separate status pages for Aide, Bro and other OMIX products.
+- External monitoring providers.
+- Multi-region health checks.
+- SSL certificate expiration monitoring.
+- Domain expiration monitoring.
+- DNS monitoring.
+- Database and infrastructure metrics.
+- Webhook notifications.
+- WhatsApp and Telegram notifications.
+- AI-generated incident summaries.
+- Automated incident detection and correlation.
+- Historical performance analytics.
+- Customer-specific service subscriptions.
+
+Do not implement these prematurely.
+
+---
+
+## 14. Instructions to Claude Code
+
+Before writing code:
+
+1. Inspect the existing OMIX repositories and infrastructure configuration if available.
+2. Check whether an existing database or authentication system should be reused.
+3. Present a concise architecture proposal.
+4. Identify deployment and scheduled-job constraints.
+5. Create an implementation checklist.
+
+Then build the application in phases.
+
+Do not stop after producing a visual mockup. Implement the real database, backend, monitoring engine, authentication and public dashboard.
+
+Do not use fake monitoring data, fake uptime values or hardcoded operational states in production.
+
+Use reusable components and maintainable TypeScript.
+
+Run type checks, linting and relevant tests before completion.
+
+Document:
+- Local development setup.
+- Environment variables.
+- Database migrations.
+- Monitoring worker setup.
+- Deployment instructions.
+- Admin setup.
+- How to add new OMIX services.
+
+**Final requirement:** Deliver a working, deployable OMIX Status MVP, not just a frontend prototype.
