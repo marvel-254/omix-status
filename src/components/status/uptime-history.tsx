@@ -29,34 +29,66 @@ const statusLabels: Record<string, string> = {
   major_outage: "MAJOR OUTAGE",
 };
 
+const statusCodes: Record<string, string> = {
+  operational: "OK",
+  degraded: "DEG",
+  outage: "DOWN",
+  maintenance: "MNT",
+  unknown: "???",
+  partial_outage: "PART",
+  major_outage: "DOWN",
+};
+
 export function UptimeHistory({ serviceName, data, className }: UptimeHistoryProps) {
   const reversedData = [...data].reverse();
+  const uptimePct = data.length > 0 ? ((data.filter((d) => d.status === "operational").length / data.length) * 100).toFixed(1) : "0.0";
 
   return (
-    <Card className={cn("overflow-hidden border-border bg-surface", className)}>
-      <CardHeader className="pb-2 border-b border-border">
+    <Card className={cn("overflow-hidden border-2 border-border bg-surface", className)}>
+      <CardHeader className="pb-3 border-b-2 border-border bg-background">
         <CardTitle className="font-macro text-macro-sm tracking-tight">
-          {serviceName.toUpperCase()} /// 90-DAY HISTORY
+          <span className="text-text-muted">[</span>
+          {serviceName.toUpperCase()}
+          <span className="text-text-muted">]</span>
+          <span className="text-accent ml-2">///</span>
+          <span className="ml-2 font-micro text-micro-sm text-text-muted">90-DAY TELEMETRY</span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="pt-3">
+      <CardContent className="pt-4 pb-6">
+        <div className="flex items-baseline justify-between mb-2">
+          <span className="font-micro text-micro-xs text-text-muted tracking-widest">UPTIME</span>
+          <span className={cn(
+            "font-macro text-macro-md tracking-tight",
+            data.length > 0 && data.every(d => d.status === "operational") ? "text-success" : data.some(d => d.status === "outage" || d.status === "major_outage") ? "text-danger" : "text-warning"
+          )}>
+            {uptimePct}%
+          </span>
+        </div>
         <div className="relative">
           <UptimeBar
             data={reversedData.map((d) => ({ date: d.date, status: d.status as UptimeBarProps["data"][0]["status"] }))}
-            className="mb-3"
+            className="mb-8"
           />
-          <div className="grid grid-cols-90 gap-[1px] font-micro text-micro-sm text-text-muted">
+          <div className="grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${Math.min(reversedData.length, 90)}, minmax(0, 1fr))` }}>
             {reversedData.slice(0, 90).map((day, index) => (
               <div
                 key={index}
-                className={cn("relative h-6 cursor-help", statusColors[day.status])}
+                className={cn(
+                  "relative h-8 border border-border/30 cursor-help flex items-center justify-center transition-colors",
+                  statusColors[day.status]
+                )}
                 title={`${day.date} /// ${statusLabels[day.status]}${day.incidentSummary ? ` /// ${day.incidentSummary}` : ""}`}
-              />
+              >
+                <span className="font-micro text-micro-xs text-background/90 tracking-widest select-none">
+                  {statusCodes[day.status]}
+                </span>
+              </div>
             ))}
           </div>
-          <div className="flex justify-between font-micro text-micro-sm text-text-muted mt-2">
-            <span>{reversedData[89]?.date || "90 DAYS AGO"}</span>
-            <span>NOW</span>
+          <div className="flex justify-between font-micro text-micro-xs text-text-muted mt-3">
+            <span className="tracking-widest">{reversedData[reversedData.length - 1]?.date || "90 DAYS AGO"}</span>
+            <span className="tracking-widest text-accent">[ NOW ]</span>
+            <span className="tracking-widest">{reversedData[0]?.date || "NOW"}</span>
           </div>
         </div>
       </CardContent>
