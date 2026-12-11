@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { StatusHeader } from "@/components/status/status-header";
 import { UptimeHistory } from "@/components/status/uptime-history";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { LastUpdated } from "@/components/status/last-updated";
 
 export const dynamic = "force-dynamic";
@@ -71,10 +71,10 @@ export default async function HistoryPage() {
       <StatusHeader />
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="space-y-8">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-text-primary">Uptime History</h1>
-              <p className="text-text-secondary mt-1">90-day operational history for all services</p>
+              <h1 className="font-macro text-macro-lg tracking-tight">UPTIME HISTORY</h1>
+              <p className="font-micro text-micro-md text-text-muted mt-1">90-DAY OPERATIONAL HISTORY FOR ALL SERVICES</p>
             </div>
             <LastUpdated timestamp={lastUpdated} />
           </div>
@@ -84,9 +84,9 @@ export default async function HistoryPage() {
               <UptimeHistory key={service.id} serviceName={service.name} data={service.history} />
             ))}
             {servicesWithHistory.length === 0 && (
-              <Card className="col-span-full">
+              <Card className="col-span-full border-border bg-surface">
                 <CardContent className="py-12 text-center">
-                  <p className="text-text-secondary">No services configured yet.</p>
+                  <p className="font-micro text-micro-md text-text-secondary">NO SERVICES CONFIGURED</p>
                 </CardContent>
               </Card>
             )}
@@ -96,13 +96,13 @@ export default async function HistoryPage() {
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <p className="text-sm text-text-secondary">OMIX Digital Solutions</p>
-            <div className="flex items-center gap-4 text-sm text-text-secondary">
-              <a href="https://omixsystems.store" className="hover:text-text-primary" target="_blank" rel="noopener">Website</a>
-              <a href="/support" className="hover:text-text-primary">Support</a>
-              <a href="/privacy" className="hover:text-text-primary">Privacy</a>
+            <p className="font-micro text-micro-sm text-text-muted">OMIX DIGITAL SOLUTIONS</p>
+            <div className="flex items-center gap-6 font-micro text-micro-sm text-text-muted">
+              <a href="https://omixsystems.store" className="hover:text-accent transition-colors" target="_blank" rel="noopener">WEBSITE</a>
+              <a href="https://help.omixsystems.store" className="hover:text-accent transition-colors" target="_blank" rel="noopener">SUPPORT</a>
+              <a href="/privacy" className="hover:text-accent transition-colors">PRIVACY</a>
             </div>
-            <p className="text-sm text-text-secondary">© {new Date().getFullYear()} OMIX Digital Solutions</p>
+            <p className="font-micro text-micro-sm text-text-muted">© {new Date().getFullYear()} OMIX DIGITAL SOLUTIONS</p>
           </div>
         </div>
       </footer>

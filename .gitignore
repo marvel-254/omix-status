@@ -45,3 +45,4 @@ prisma/migrations/
 
 # scripts
 scripts/*.js
+.env*

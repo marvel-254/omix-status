@@ -17,7 +17,14 @@ export interface UptimeBarProps {
 
 export function UptimeBar({ data, className }: UptimeBarProps) {
   return (
-    <div className={cn("flex h-3 w-full overflow-hidden rounded-full bg-border", className)} role="img" aria-label="90-day uptime history">
+    <div
+      className={cn(
+        "flex h-4 w-full overflow-hidden border-2 border-border bg-border",
+        className
+      )}
+      role="img"
+      aria-label="90-day uptime history"
+    >
       {data.map((day, index) => (
         <div
           key={index}

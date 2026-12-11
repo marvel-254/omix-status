@@ -6,13 +6,13 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const badgeVariants = {
-  default: "bg-border text-text-primary",
-  outline: "border border-border text-text-secondary",
-  success: "bg-success/20 text-success border border-success/30",
-  warning: "bg-warning/20 text-warning border border-warning/30",
-  danger: "bg-danger/20 text-danger border border-danger/30",
-  info: "bg-info/20 text-info border border-info/30",
-  unknown: "bg-unknown/20 text-unknown border border-unknown/30",
+  default: "bg-border text-text-primary border-border",
+  outline: "bg-transparent text-text-secondary border-border",
+  success: "bg-success/10 text-success border-success",
+  warning: "bg-warning/10 text-warning border-warning",
+  danger: "bg-danger/10 text-danger border-danger",
+  info: "bg-info/10 text-info border-info",
+  unknown: "bg-unknown/10 text-unknown border-unknown",
 };
 
 export function Badge({
@@ -23,7 +23,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center font-macro text-micro-sm border-2 uppercase",
         badgeVariants[variant],
         className
       )}

@@ -24,13 +24,13 @@ export function ServiceStatusList({ services, isLoading = false }: ServiceStatus
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: 8 }).map((_, i) => (
-          <Card key={i} className="h-48">
+          <Card key={i} className="h-48 border-border bg-surface">
             <CardContent className="flex flex-col justify-between h-full p-4">
               <div>
-                <Skeleton className="h-5 w-3/4" />
-                <Skeleton className="mt-2 h-3 w-1/2" />
+                <Skeleton className="h-6 w-3/4 bg-border-bright" />
+                <Skeleton className="mt-2 h-3 w-1/2 bg-border-bright" />
               </div>
-              <Skeleton className="h-6 w-24" />
+              <Skeleton className="h-6 w-24 bg-border-bright" />
             </CardContent>
           </Card>
         ))}
@@ -53,8 +53,8 @@ export function ServiceStatusList({ services, isLoading = false }: ServiceStatus
         />
       ))}
       {services.length === 0 && (
-        <div className="col-span-full py-12 text-center">
-          <p className="text-text-secondary">No services configured yet.</p>
+        <div className="col-span-full py-12 text-center border border-border bg-surface">
+          <p className="font-micro text-micro-md text-text-secondary">NO SERVICES CONFIGURED</p>
         </div>
       )}
     </div>

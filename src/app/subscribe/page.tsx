@@ -51,15 +51,15 @@ export default function SubscribePage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage({ type: "error", text: data.error || "Subscription failed" });
+        setMessage({ type: "error", text: data.error || "SUBSCRIPTION FAILED" });
         return;
       }
 
-      setMessage({ type: "success", text: "Subscription successful! Please check your email to confirm." });
+      setMessage({ type: "success", text: "SUBSCRIPTION SUCCESSFUL. CHECK YOUR EMAIL TO CONFIRM." });
       setEmail("");
       setSelectedServices([]);
     } catch {
-      setMessage({ type: "error", text: "An error occurred" });
+      setMessage({ type: "error", text: "AN ERROR OCCURRED" });
     } finally {
       setLoading(false);
     }
@@ -77,25 +77,25 @@ export default function SubscribePage() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-text-primary">Subscribe to Updates</h1>
-            <p className="text-text-secondary mt-2">Get notified about incidents and maintenance affecting OMIX services</p>
+            <h1 className="font-macro text-macro-lg tracking-tight">SUBSCRIBE TO UPDATES</h1>
+            <p className="font-micro text-micro-md text-text-muted mt-2">GET NOTIFIED ABOUT INCIDENTS AND MAINTENANCE AFFECTING OMIX SERVICES</p>
           </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+          <Card className="border-border bg-surface">
+            <CardHeader className="border-b border-border">
+              <CardTitle className="flex items-center gap-2 font-macro text-macro-sm">
                 <Mail className="h-5 w-5" />
-                Email Subscription
+                EMAIL SUBSCRIPTION
               </CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
                 {message && (
                   <div className={cn(
-                    "p-4 rounded-lg text-sm",
+                    "p-4 border-2 font-micro text-micro-sm",
                     message.type === "success"
-                      ? "bg-success/10 border border-success/30 text-success"
-                      : "bg-danger/10 border border-danger/30 text-danger"
+                      ? "bg-success/10 border-success text-success"
+                      : "bg-danger/10 border-danger text-danger"
                   )}>
                     {message.type === "success" && <Check className="h-4 w-4 inline-block mr-2" />}
                     {message.text}
@@ -103,27 +103,27 @@ export default function SubscribePage() {
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
+                  <Label htmlFor="email" className="font-macro text-micro-md">EMAIL ADDRESS</Label>
                   <Input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="you@example.com"
+                    placeholder="YOU@EXAMPLE.COM"
                     disabled={loading}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Services (optional)</Label>
-                  <p className="text-sm text-text-secondary">
-                    Leave empty to receive notifications for all services
+                  <Label className="font-macro text-micro-md">SERVICES (OPTIONAL)</Label>
+                  <p className="font-micro text-micro-sm text-text-muted">
+                    LEAVE EMPTY TO RECEIVE NOTIFICATIONS FOR ALL SERVICES
                   </p>
                   {servicesLoading ? (
                     <div className="space-y-2">
                       {[1, 2, 3].map((i) => (
-                        <div key={i} className="h-10 bg-border animate-pulse rounded" />
+                        <div key={i} className="h-10 bg-border animate-pulse border-border" />
                       ))}
                     </div>
                   ) : (
@@ -132,23 +132,22 @@ export default function SubscribePage() {
                         <label
                           key={service.id}
                           className={cn(
-                            "flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-colors",
+                            "flex items-center gap-2 px-3 py-2 border-2 cursor-pointer transition-colors font-micro text-micro-sm",
                             selectedServices.includes(service.id)
-                              ? "border-info bg-info/10 text-info"
-                              : "border-border bg-surface-elevated/50 hover:bg-surface-elevated text-text-secondary"
+                              ? "border-accent bg-accent/10 text-accent"
+                              : "border-border bg-surface hover:bg-border hover:text-text-primary"
                           )}
                         >
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             checked={selectedServices.includes(service.id)}
                             onChange={() => toggleService(service.id)}
-                            className="rounded border-border text-info focus:ring-info"
+                            className="h-4 w-4"
                           />
-                          <span className="text-sm">{service.name}</span>
+                          <span>{service.name.toUpperCase()}</span>
                         </label>
                       ))}
                       {services.length === 0 && (
-                        <span className="text-sm text-text-secondary">No services available</span>
+                        <span className="font-micro text-micro-sm text-text-muted">NO SERVICES AVAILABLE</span>
                       )}
                     </div>
                   )}
@@ -156,28 +155,28 @@ export default function SubscribePage() {
 
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-                  Subscribe
+                  SUBSCRIBE
                 </Button>
               </form>
             </CardContent>
           </Card>
 
-          <div className="mt-6 text-center text-sm text-text-secondary">
-            <p>By subscribing, you agree to receive incident and maintenance notifications from OMIX Status.</p>
-            <p className="mt-1">You can unsubscribe at any time via the link in notification emails.</p>
+          <div className="mt-6 text-center">
+            <p className="font-micro text-micro-sm text-text-muted">BY SUBSCRIBING, YOU AGREE TO RECEIVE INCIDENT AND MAINTENANCE NOTIFICATIONS FROM OMIX STATUS.</p>
+            <p className="font-micro text-micro-sm text-text-muted mt-1">YOU CAN UNSUBSCRIBE AT ANY TIME VIA THE LINK IN NOTIFICATION EMAILS.</p>
           </div>
         </div>
       </main>
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <p className="text-sm text-text-secondary">OMIX Digital Solutions</p>
-            <div className="flex items-center gap-4 text-sm text-text-secondary">
-              <a href="https://omixsystems.store" className="hover:text-text-primary" target="_blank" rel="noopener">Website</a>
-              <a href="/support" className="hover:text-text-primary">Support</a>
-              <a href="/privacy" className="hover:text-text-primary">Privacy</a>
+            <p className="font-micro text-micro-sm text-text-muted">OMIX DIGITAL SOLUTIONS</p>
+            <div className="flex items-center gap-6 font-micro text-micro-sm text-text-muted">
+              <a href="https://omixsystems.store" className="hover:text-accent transition-colors" target="_blank" rel="noopener">WEBSITE</a>
+              <a href="https://help.omixsystems.store" className="hover:text-accent transition-colors" target="_blank" rel="noopener">SUPPORT</a>
+              <a href="/privacy" className="hover:text-accent transition-colors">PRIVACY</a>
             </div>
-            <p className="text-sm text-text-secondary">© {new Date().getFullYear()} OMIX Digital Solutions</p>
+            <p className="font-micro text-micro-sm text-text-muted">© {new Date().getFullYear()} OMIX DIGITAL SOLUTIONS</p>
           </div>
         </div>
       </footer>

@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 type ServiceStatus =
@@ -17,20 +16,34 @@ type OverallStatus =
   | "scheduled_maintenance";
 
 const statusConfig: Record<ServiceStatus, { label: string; variant: "success" | "warning" | "danger" | "info" | "unknown" }> = {
-  operational: { label: "Operational", variant: "success" },
-  degraded: { label: "Degraded", variant: "warning" },
-  partial_outage: { label: "Partial Outage", variant: "danger" },
-  major_outage: { label: "Major Outage", variant: "danger" },
-  maintenance: { label: "Maintenance", variant: "info" },
-  unknown: { label: "Unknown", variant: "unknown" },
+  operational: { label: "OPERATIONAL", variant: "success" },
+  degraded: { label: "DEGRADED", variant: "warning" },
+  partial_outage: { label: "PARTIAL OUTAGE", variant: "danger" },
+  major_outage: { label: "MAJOR OUTAGE", variant: "danger" },
+  maintenance: { label: "MAINTENANCE", variant: "info" },
+  unknown: { label: "UNKNOWN", variant: "unknown" },
 };
 
 const overallStatusConfig: Record<OverallStatus, { label: string; variant: "success" | "warning" | "danger" | "info" }> = {
-  all_operational: { label: "All Systems Operational", variant: "success" },
-  partial_outage: { label: "Partial System Outage", variant: "danger" },
-  major_outage: { label: "Major Service Outage", variant: "danger" },
-  degraded_performance: { label: "Degraded Performance", variant: "warning" },
-  scheduled_maintenance: { label: "Scheduled Maintenance", variant: "info" },
+  all_operational: { label: "ALL SYSTEMS OPERATIONAL", variant: "success" },
+  partial_outage: { label: "PARTIAL SYSTEM OUTAGE", variant: "danger" },
+  major_outage: { label: "MAJOR SERVICE OUTAGE", variant: "danger" },
+  degraded_performance: { label: "DEGRADED PERFORMANCE", variant: "warning" },
+  scheduled_maintenance: { label: "SCHEDULED MAINTENANCE", variant: "info" },
+};
+
+const variantColors: Record<string, { bg: string; border: string; text: string }> = {
+  success: { bg: "bg-success/15", border: "border-success", text: "text-success" },
+  warning: { bg: "bg-warning/15", border: "border-warning", text: "text-warning" },
+  danger: { bg: "bg-danger/15", border: "border-danger", text: "text-danger" },
+  info: { bg: "bg-info/15", border: "border-info", text: "text-info" },
+  unknown: { bg: "bg-unknown/15", border: "border-unknown", text: "text-unknown" },
+};
+
+const sizeClasses = {
+  default: "px-3 py-1 text-micro-md",
+  sm: "px-2 py-0.5 text-micro-sm",
+  lg: "px-4 py-1.5 text-micro-lg",
 };
 
 export function StatusBadge({
@@ -44,35 +57,34 @@ export function StatusBadge({
 }) {
   const isOverall = status in overallStatusConfig;
   const config = isOverall ? overallStatusConfig[status as OverallStatus] : statusConfig[status as ServiceStatus];
-  
-  const sizeClasses = {
-    default: "px-2.5 py-0.5 text-xs",
-    sm: "px-2 py-0.5 text-[11px]",
-    lg: "px-3 py-1 text-sm",
-  };
+  const colors = variantColors[config.variant];
 
   return (
-    <Badge variant={config.variant} className={cn(sizeClasses[size], className)}>
+    <span
+      className={cn(
+        "inline-flex items-center font-macro border-2 uppercase",
+        sizeClasses[size],
+        colors.bg,
+        colors.border,
+        colors.text,
+        className
+      )}
+    >
       {config.label}
-    </Badge>
+    </span>
   );
 }
 
 export function StatusIndicator({ status, className }: { status: ServiceStatus; className?: string }) {
   const config = statusConfig[status];
-  const colors = {
-    success: "bg-success",
-    warning: "bg-warning",
-    danger: "bg-danger",
-    info: "bg-info",
-    unknown: "bg-unknown",
-  };
+  const colors = variantColors[config.variant];
 
   return (
     <span
       className={cn(
-        "inline-block w-2.5 h-2.5 rounded-full",
-        colors[config.variant],
+        "inline-block w-3 h-3 border-2",
+        colors.border,
+        colors.text.replace("text-", "bg-"),
         className
       )}
       title={config.label}

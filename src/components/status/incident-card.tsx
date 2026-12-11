@@ -1,22 +1,21 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn, formatRelativeTime } from "@/lib/utils";
-import { AlertCircle, CheckCircle, Clock, Search, Eye } from "lucide-react";
 
 type IncidentStatus = "investigating" | "identified" | "monitoring" | "resolved";
 type IncidentSeverity = "minor" | "major" | "critical";
 
-const statusConfig: Record<IncidentStatus, { label: string; variant: "default" | "success" | "warning" | "info"; icon: React.ReactNode }> = {
-  investigating: { label: "Investigating", variant: "info", icon: <Search className="h-3.5 w-3.5" /> },
-  identified: { label: "Identified", variant: "warning", icon: <AlertCircle className="h-3.5 w-3.5" /> },
-  monitoring: { label: "Monitoring", variant: "default", icon: <Eye className="h-3.5 w-3.5" /> },
-  resolved: { label: "Resolved", variant: "success", icon: <CheckCircle className="h-3.5 w-3.5" /> },
+const statusConfig: Record<IncidentStatus, { label: string; variant: "default" | "success" | "warning" | "info"; color: string }> = {
+  investigating: { label: "INVESTIGATING", variant: "info", color: "text-info border-info" },
+  identified: { label: "IDENTIFIED", variant: "warning", color: "text-warning border-warning" },
+  monitoring: { label: "MONITORING", variant: "default", color: "text-text-secondary border-border" },
+  resolved: { label: "RESOLVED", variant: "success", color: "text-success border-success" },
 };
 
-const severityColors: Record<IncidentSeverity, string> = {
-  minor: "bg-warning/20 text-warning border-warning/30",
-  major: "bg-danger/20 text-danger border-danger/30",
-  critical: "bg-danger text-white",
+const severityConfig: Record<IncidentSeverity, { label: string; color: string; bg: string }> = {
+  minor: { label: "SEV-3 MINOR", color: "text-warning border-warning", bg: "bg-warning/10" },
+  major: { label: "SEV-2 MAJOR", color: "text-danger border-danger", bg: "bg-danger/10" },
+  critical: { label: "SEV-1 CRITICAL", color: "bg-danger text-background border-danger", bg: "bg-danger" },
 };
 
 interface IncidentCardProps {
@@ -45,64 +44,67 @@ export function IncidentCard({
   updates,
 }: IncidentCardProps) {
   const config = statusConfig[status];
+  const sevConfig = severityConfig[severity];
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="pb-2">
+    <Card className="overflow-hidden border-border bg-surface">
+      <CardHeader className="pb-3 border-b border-border">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base">{title}</CardTitle>
-              <Badge variant="default" className={severityColors[severity]}>
-                {severity}
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <CardTitle className="font-macro text-macro-sm tracking-tight">{title.toUpperCase()}</CardTitle>
+              <Badge variant="outline" className={cn("font-macro text-micro-sm", sevConfig.color, sevConfig.bg)}>
+                {sevConfig.label}
               </Badge>
-              <Badge variant={config.variant} className="flex items-center gap-1">
-                {config.icon}
+              <Badge variant="outline" className={cn("font-macro text-micro-sm flex items-center gap-1", config.color)}>
                 {config.label}
               </Badge>
             </div>
-            <p className="mt-2 text-sm text-text-secondary">{description}</p>
+            <p className="font-micro text-micro-sm text-text-secondary">{description}</p>
           </div>
-          <div className="flex items-center gap-3 text-sm text-text-secondary shrink-0">
-            <span className="flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" />
-              Started {formatRelativeTime(startedAt)}
-            </span>
+          <div className="flex flex-col items-end gap-1 font-micro text-micro-sm text-text-secondary shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="text-text-muted">[</span>
+              <data value={startedAt.toISOString()}>INITIATED: {formatRelativeTime(startedAt).toUpperCase()}</data>
+              <span className="text-text-muted">]</span>
+            </div>
             {resolvedAt && (
-              <span className="flex items-center gap-1 text-success">
-                <CheckCircle className="h-3.5 w-3.5" />
-                Resolved {formatRelativeTime(resolvedAt)}
-              </span>
+              <div className="flex items-center gap-2 text-success border-l-2 border-success pl-2">
+                <data value={resolvedAt.toISOString()}>RESOLVED: {formatRelativeTime(resolvedAt).toUpperCase()}</data>
+              </div>
             )}
           </div>
         </div>
       </CardHeader>
-      <CardContent className="pt-0">
+      <CardContent className="pt-3">
         {affectedServices.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
+            <span className="font-micro text-micro-sm text-text-muted">AFFECTED SERVICES:</span>
             {affectedServices.map((svc) => (
-              <Badge key={svc.slug} variant="outline" className="text-xs">
-                {svc.name}
+              <Badge key={svc.slug} variant="outline" className="font-micro text-micro-sm border-border text-text-secondary hover:text-accent hover:border-accent">
+                {svc.name.toUpperCase()}
               </Badge>
             ))}
           </div>
         )}
-        <div className="border-t border-border pt-4">
-          <h4 className="text-sm font-medium text-text-secondary mb-3">Timeline</h4>
-          <div className="space-y-3">
+        <div className="border-t border-border pt-3">
+          <h4 className="font-macro text-micro-md text-text-secondary mb-3">TIMELINE</h4>
+          <div className="space-y-3 font-micro text-micro-sm">
             {updates.slice().reverse().map((update, index) => (
-              <div key={index} className="flex gap-3 text-sm">
-                <div className="flex-shrink-0 w-6 text-center text-text-secondary">
-                  {statusConfig[update.status].icon}
+              <div key={index} className="flex gap-3 border-l-2 border-border pl-3">
+                <div className="flex-shrink-0 w-6 text-center text-text-muted">
+                  <data value={update.status}>{statusConfig[update.status].label.slice(0, 3)}</data>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-text-primary">{update.message}</p>
-                  <p className="text-xs text-text-secondary">{formatRelativeTime(update.createdAt)}</p>
+                  <p className="text-text-muted">
+                    <data value={update.createdAt.toISOString()}>{formatRelativeTime(update.createdAt).toUpperCase()}</data>
+                  </p>
                 </div>
               </div>
             ))}
             {updates.length === 0 && (
-              <p className="text-sm text-text-secondary">No updates yet.</p>
+              <p className="text-text-secondary border-l-2 border-border pl-3">NO UPDATES LOGGED</p>
             )}
           </div>
         </div>

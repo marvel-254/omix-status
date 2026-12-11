@@ -144,9 +144,9 @@ export async function StatusDashboard() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="space-y-8">
           <section aria-labelledby="services-heading">
-            <div className="flex items-center justify-between">
-              <h2 id="services-heading" className="text-xl font-semibold text-text-primary">
-                Services
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+              <h2 id="services-heading" className="font-macro text-macro-md tracking-tight">
+                SERVICES
               </h2>
               <LastUpdated timestamp={lastUpdated} />
             </div>
@@ -155,13 +155,15 @@ export async function StatusDashboard() {
 
           {(activeIncidents.length > 0 || resolvedIncidents.length > 0) && (
             <section aria-labelledby="incidents-heading">
-              <h2 id="incidents-heading" className="text-xl font-semibold text-text-primary">
-                Incidents
+              <h2 id="incidents-heading" className="font-macro text-macro-md tracking-tight mb-6">
+                INCIDENTS
               </h2>
-              <div className="mt-4 space-y-4">
+              <div className="space-y-4">
                 {activeIncidents.length > 0 && (
                   <>
-                    <h3 className="text-sm font-medium text-text-secondary">Active</h3>
+                    <h3 className="font-micro text-micro-md text-text-muted border-b border-border pb-2">
+                      ACTIVE
+                    </h3>
                     <div className="space-y-3">
                       {activeIncidents.map((incident) => (
                         <IncidentCard
@@ -190,7 +192,9 @@ export async function StatusDashboard() {
                 )}
                 {resolvedIncidents.length > 0 && (
                   <>
-                    <h3 className="text-sm font-medium text-text-secondary mt-6">Resolved</h3>
+                    <h3 className="font-micro text-micro-md text-text-muted border-b border-border pb-2 mt-6">
+                      RESOLVED
+                    </h3>
                     <div className="space-y-3">
                       {resolvedIncidents.map((incident) => (
                         <IncidentCard
@@ -223,10 +227,10 @@ export async function StatusDashboard() {
 
           {maintenance.length > 0 && (
             <section aria-labelledby="maintenance-heading">
-              <h2 id="maintenance-heading" className="text-xl font-semibold text-text-primary">
-                Scheduled Maintenance
+              <h2 id="maintenance-heading" className="font-macro text-macro-md tracking-tight mb-6">
+                SCHEDULED MAINTENANCE
               </h2>
-              <div className="mt-4 space-y-3">
+              <div className="space-y-3">
                 {maintenance.map((m) => (
                   <MaintenanceCard
                     key={m.id}
@@ -247,10 +251,10 @@ export async function StatusDashboard() {
           )}
 
           <section aria-labelledby="uptime-heading">
-            <h2 id="uptime-heading" className="text-xl font-semibold text-text-primary">
-              90-Day Uptime History
+            <h2 id="uptime-heading" className="font-macro text-macro-md tracking-tight mb-6">
+              90-DAY UPTIME HISTORY
             </h2>
-            <div className="mt-4 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
               {servicesWithData.map((service) => (
                 <UptimeHistory key={service.id} serviceName={service.name} data={service.history} />
               ))}
@@ -261,18 +265,22 @@ export async function StatusDashboard() {
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <p className="text-sm text-text-secondary">
-              OMIX Digital Solutions
+            <p className="font-micro text-micro-sm text-text-muted">
+              OMIX DIGITAL SOLUTIONS
             </p>
-            <div className="flex items-center gap-4 text-sm text-text-secondary">
-              <a href="https://omixsystems.store" className="hover:text-text-primary" target="_blank" rel="noopener">
-                Website
+            <div className="flex items-center gap-6 font-micro text-micro-sm text-text-muted">
+              <a href="https://omixsystems.store" className="hover:text-accent transition-colors" target="_blank" rel="noopener">
+                WEBSITE
               </a>
-              <a href="/support" className="hover:text-text-primary">Support</a>
-              <a href="/privacy" className="hover:text-text-primary">Privacy</a>
+              <a href="https://help.omixsystems.store" className="hover:text-accent transition-colors" target="_blank" rel="noopener">
+                SUPPORT
+              </a>
+              <a href="/privacy" className="hover:text-accent transition-colors">
+                PRIVACY
+              </a>
             </div>
-            <p className="text-sm text-text-secondary">
-              © {new Date().getFullYear()} OMIX Digital Solutions
+            <p className="font-micro text-micro-sm text-text-muted">
+              © {new Date().getFullYear()} OMIX DIGITAL SOLUTIONS
             </p>
           </div>
         </div>

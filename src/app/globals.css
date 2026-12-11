@@ -2,18 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+
 :root {
-  --background: #0B1020;
-  --surface: #111827;
-  --surface-elevated: #182235;
-  --border: #273449;
-  --text-primary: #F3F6FC;
-  --text-secondary: #94A3B8;
-  --success: #22C55E;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-  --info: #3B82F6;
-  --unknown: #64748B;
+  --background: #0A0A0A;
+  --surface: #121212;
+  --surface-elevated: #1A1A1A;
+  --border: #2A2A2A;
+  --border-bright: #3A3A3A;
+  --text-primary: #EAEAEA;
+  --text-secondary: #888888;
+  --text-muted: #555555;
+  --accent: #E61919;
+  --accent-glow: #FF2A2A;
+  --terminal: #4AF626;
 }
 
 * {
@@ -22,29 +24,132 @@
   margin: 0;
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  font-family: Inter, system-ui, sans-serif;
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
+  min-height: 100vh;
   color: var(--text-primary);
-  background: var(--background);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: var(--background);
+  font-family: 'JetBrains Mono', 'IBM Plex Mono', 'Space Mono', monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background-image:
+    var(--noise),
+    var(--scanlines);
+  background-attachment: fixed;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* Macro typography - uppercase, tight */
+h1, h2, h3, h4, h5, h6,
+.font-macro {
+  font-family: 'Archivo Black', 'Inter', system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  font-weight: 800;
 }
 
+.font-textural {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* Remove all border-radius */
+*, *::before, *::after {
+  border-radius: 0 !important;
+}
+
+/* Hard borders only */
+.border-hard {
+  border: 1px solid var(--border);
+}
+
+.border-bright {
+  border: 1px solid var(--border-bright);
+}
+
+/* ASCII framing */
+.frame::before { content: "[ "; }
+.frame::after { content: " ]"; }
+
+.bracket-left::before { content: "《 "; }
+.bracket-right::after { content: " 》"; }
+
+.arrow::before { content: ">>> "; }
+.arrow-rev::after { content: " <<<"; }
+
+.slash::before { content: "/// "; }
+.backslash::after { content: " \\\\\\ "; }
+
+/* Crosshair/registration marks */
+.crosshair {
+  position: relative;
+}
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  background: var(--accent);
+  opacity: 0.3;
+  pointer-events: none;
+}
+.crosshair::before {
+  width: 1px;
+  height: 100%;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+}
+.crosshair::after {
+  height: 1px;
+  width: 100%;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+/* Barcode pattern */
+.barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--border),
+    var(--border) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+}
+
+/* Grid compartmentalization */
+.grid-container {
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+}
+
+.grid-container > * {
+  background: var(--surface);
+}
+
+/* Hard focus states */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Selection */
 ::selection {
-  background: var(--info);
-  color: white;
+  background: var(--accent);
+  color: var(--background);
 }
 
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -55,19 +160,151 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
+  background: var(--border-bright);
+  border: none;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-secondary);
+  background: var(--accent);
 }
 
-@keyframes pulse {
+::-webkit-scrollbar-corner {
+  background: var(--surface);
+}
+
+/* Utility: hard edges only */
+.rounded-none {
+  border-radius: 0 !important;
+}
+
+/* Status indicator dots - square, not round */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+}
+
+/* Data/telemetry elements */
+data, samp, kbd, output, code {
+  font-family: 'JetBrains Mono', 'IBM Plex Mono', 'Space Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Links */
+a {
+  color: inherit;
+  text-decoration: none;
+  position: relative;
+}
+
+a::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--accent);
+  transition: width 0.15s linear;
+}
+
+a:hover::after {
+  width: 100%;
+}
+
+/* Buttons - no rounded corners, hard edges */
+button, .btn {
+  border-radius: 0;
+  font-family: 'Archivo Black', 'Inter', system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid currentColor;
+  transition: background 0.1s linear, color 0.1s linear, border-color 0.1s linear;
+}
+
+/* Inputs - hard edges */
+input, select, textarea {
+  border-radius: 0;
+  font-family: 'JetBrains Mono', 'IBM Plex Mono', 'Space Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  padding: 0.5rem 0.75rem;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+input::placeholder {
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Cards - hard borders, no radius */
+.card-brutal {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 0;
+}
+
+/* Grid lines visible */
+.divide-grid > * + * {
+  border-top: 1px solid var(--border);
+}
+
+/* Horizontal rule - thick */
+hr {
+  border: none;
+  border-top: 2px solid var(--border);
+  margin: 1rem 0;
+}
+
+hr.accent {
+  border-top-color: var(--accent);
+}
+
+/* Label/badge - square corners */
+.label-brutal {
+  border-radius: 0;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  border: 1px solid currentColor;
+}
+
+/* Animations - mechanical, linear */
+@keyframes blink {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  50% { opacity: 0; }
 }
 
-.animate-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.animate-blink {
+  animation: blink 1s linear infinite;
+}
+
+.animate-scan {
+  animation: scan 8s linear infinite;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
