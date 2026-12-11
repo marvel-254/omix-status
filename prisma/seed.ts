@@ -71,6 +71,42 @@ async function main() {
       monitoringUrl: "https://payments.omixsystems.store/health",
       displayOrder: 7,
     },
+    // New services
+    {
+      name: "Forge",
+      slug: "forge",
+      description: "Forge platform at forge.omixsystems.store",
+      monitoringUrl: "https://forge.omixsystems.store/api/health",
+      displayOrder: 8,
+    },
+    {
+      name: "Decimal",
+      slug: "decimal",
+      description: "Decimal platform at decimal.omixsystems.store",
+      monitoringUrl: "https://decimal.omixsystems.store/api/health",
+      displayOrder: 9,
+    },
+    {
+      name: "Market",
+      slug: "market",
+      description: "Market platform at market.omixsystems.store",
+      monitoringUrl: "https://market.omixsystems.store/api/health",
+      displayOrder: 10,
+    },
+    {
+      name: "Help",
+      slug: "help",
+      description: "Help center at help.omixsystems.store",
+      monitoringUrl: "https://help.omixsystems.store/api/health",
+      displayOrder: 11,
+    },
+    {
+      name: "Bifrost",
+      slug: "bifrost",
+      description: "Bifrost platform at bifrost.omixsystems.store",
+      monitoringUrl: "https://bifrost.omixsystems.store/api/health",
+      displayOrder: 12,
+    },
   ];
 
   for (const service of services) {
