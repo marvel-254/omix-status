@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { StatusHeader } from "@/components/status/status-header";
+
+export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, Server, AlertTriangle, Wrench, LogOut, Settings } from "lucide-react";
